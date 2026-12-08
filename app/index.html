@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רנטגן הרחוב: חתך רחוב ותת-קרקע</title>
+<meta name="description" content="כלי שהופך את מה שמתחת לרחוב לקריא במבט אחד: סדר עומקים, מרחב תמרון, מבחן עומס, נגטיב ופוזיטיב, חפירה, עץ בבגרות ומרתפים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" id="home" title="חזרה לחתך">רנטגן הרחוב</a>
+  <span class="brand-sub">חתך הוא לא תמונה של מיקום, אלא תמונה של חופש</span>
+  <nav class="roles" id="roles" aria-label="עמדת צפייה"></nav>
+  <button class="logo" id="aiMenuBtn" aria-haspopup="true" aria-expanded="false" title="תפריט">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="26" height="9" fill="none" stroke="currentColor" stroke-width="2"/><line x1="3" y1="12" x2="29" y2="12" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="16" width="7" height="3" fill="currentColor"/></svg>
+  </button>
+  <div class="ai-menu" id="aiMenu" hidden>
+    <button data-act="cover">פתיחה: למה ואיך</button>
+    <div class="menu-h">חתך מוכן</div>
+    <button data-act="preset:proposed">מוצע: "הרגיל החכם"</button>
+    <button data-act="preset:scattered">קיים: המודל המפוזר</button>
+    <button data-act="preset:web">סכמה מהרשת: מצא את הטעויות</button>
+    <div class="menu-h">קובץ</div>
+    <button data-act="export">ייצוא החתך (JSON)</button>
+    <button data-act="import">ייבוא חתך</button>
+    <button data-act="print">הדפסה</button>
+    <button data-act="reset">איפוס מלא</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" hidden>
+</header>
+
+<main class="stage">
+  <section class="board">
+    <div class="headline-row">
+      <h1 id="headline">...</h1>
+      <p id="subline"></p>
+    </div>
+    <div class="lensbar" id="lensbar" role="toolbar" aria-label="עדשות"></div>
+    <div class="canvas-wrap">
+      <svg id="mini" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="מפת מיקום: הרחוב המלא"></svg>
+      <svg id="section" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="חתך רחוב"></svg>
+      <div class="views" id="views">
+        <button data-view="full">רחוב מלא</button>
+        <button data-view="under">תת-קרקע</button>
+        <button data-view="top">1.5 מ' עליונים</button>
+      </div>
+      <div class="hint" id="hint">גוררים קו כדי להזיז אותו. גלגלת: זום. לחיצה: פרטים.</div>
+    </div>
+    <div class="bottom">
+      <div class="load" id="loadPanel"></div>
+      <div class="rhythm" id="rhythmPanel"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="metrics" id="metrics"></div>
+    <div class="tabs" role="tablist">
+      <button data-tab="findings" class="on">ממצאים</button>
+      <button data-tab="item">פריט</button>
+      <button data-tab="rules">כללים</button>
+      <button data-tab="log">יומן תיקונים</button>
+    </div>
+    <div class="tabbody" id="tabbody"></div>
+  </aside>
+</main>
+
+<div class="cover" id="cover" hidden>
+  <div class="cover-in">
+    <svg class="cover-art" id="coverArt" viewBox="0 0 400 160" aria-hidden="true"></svg>
+    <h2>תת-הקרקע לא חסרה מידע.<br>היא חסרה עין שקוראת אותו.</h2>
+    <p class="haiku">מתחת לאספלט<br>שבעה קווים שותקים בשורה<br>שורש מחפש מקום</p>
+    <div class="cover-cols">
+      <div>
+        <h3>החזון</h3>
+        <p>לקרוא את מה שמתחת לרחוב <b>במבט אחד</b>, כמו תוכנית דירה.
+        <br>חתך שלד משותף, עם <b>סדר עומקים ומרחב תמרון לכל קו</b>, שמונח על השולחן לפני שהיועצים מתחילים.</p>
+      </div>
+      <div>
+        <h3>איך עובדים</h3>
+        <ol>
+          <li>בוחרים <b>עמדה</b>: אדריכל, מהנדס העיר, יזם, קבלן, יועץ או סטודנט.</li>
+          <li>מדליקים <b>עדשה</b>: כל עדשה חושפת סוג אחד של מידע נסתר.</li>
+          <li><b>גוררים קו</b> ורואים מה נשבר. מה שחריג נצבע באדום.</li>
+          <li>לא נראה נכון? <b>"עצירה"</b> רושמת תיקון ומשנה את הכלל.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="cover-note">הכלי <b>לא מחליף יועץ</b> ולא מתיימר לתכנון לביצוע. כל מספר מסומן ברמת הוודאות שלו.</p>
+    <div class="cover-btns">
+      <button id="coverGo" class="primary">פתיחה</button>
+      <button id="coverShare">שיתוף</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
