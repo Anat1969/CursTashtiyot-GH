@@ -231,8 +231,11 @@ function render() {
 }
 
 function renderTop() {
-  $('#roles').innerHTML = Object.entries(ROLES).map(([k, r]) => `<button data-role="${k}" class="${state.role === k ? 'on' : ''}">${r.name}</button>`).join('');
-  $('#lensbar').innerHTML = LENSES.map((l) => `<button data-lens="${l.id}" class="${state.lenses.includes(l.id) ? 'on' : ''}" title="${l.name}"><svg viewBox="0 0 24 24" width="18" height="18"><path d="${l.icon}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>${l.name}</span></button>`).join('');
+  $('#roles').innerHTML = Object.entries(ROLES).map(([k, r]) => `<button data-role="${k}" class="${state.role === k ? 'on' : ''}" data-tip-t="עמדת ${r.name}" data-tip="אותו חתך, במסנן של ${r.name}: ${r.gain} מדליק את העדשות: ${r.lenses.map((id) => LENSES.find((l) => l.id === id).name).join(', ')}.">${r.name}</button>`).join('');
+  $('#lensbar').innerHTML = `<span class="bar-lab">עדשות</span>` + LENSES.map((l) => `<button data-lens="${l.id}" class="${state.lenses.includes(l.id) ? 'on' : ''}" data-tip-t="${l.name}" data-tip="${esc(l.tip)}"><svg viewBox="0 0 24 24" width="17" height="17"><path d="${l.icon}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>${l.name}</span></button>`).join('');
+  const cur = LENSES.find((l) => l.id === state.lastLens && state.lenses.includes(l.id)) || LENSES.find((l) => state.lenses.includes(l.id));
+  $('#lenscap').innerHTML = cur ? `<b>${cur.name}:</b> ${esc(cur.see)} <mark>${esc(cur.insight)}</mark>` : '<span class="muted">אין עדשה דלוקה: רואים רק את החתך והחריגות.</span>';
+  $('#legend').innerHTML = Object.values(UTIL).map((u) => `<span><i style="background:${u.color}"></i>${u.name}</span>`).join('') + `<span><i class="lg-tree"></i>בית גידול</span><span class="lg-bad"><i></i>חריגה</span>`;
   document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
   const errs = EV.F.filter((f) => f.sev === 'err'), warns = EV.F.filter((f) => f.sev === 'warn');
   const np = negpos();
@@ -426,14 +429,15 @@ function txt(x, y, s, size, color = '#222', anchor = 'middle', weight = 400, cls
 function renderSide() {
   const np = negpos(), dg = digStats(), sh = shade();
   $('#metrics').innerHTML = `
-    <div class="np-bar" title="נגטיב ופוזיטיב">
+    <div class="m-h" data-tip-t="נגטיב ופוזיטיב" data-tip="איך מתחלק תת-הקרקע ברוחב הרחוב, ממפלס התשתית עד רצפת התשתיות. מת: רצועה של 50 ס&quot;מ סביב תעלה, שאי אפשר לנצל.">נגטיב ופוזיטיב של תת-הקרקע</div>
+    <div class="np-bar">
       <i style="width:${np.occ}%;background:#1b1b1b"></i><i style="width:${np.dead}%;background:#b8bcc0"></i><i style="width:${np.tree}%;background:#6aa86f"></i><i style="width:${np.free}%;background:#fff"></i>
     </div>
     <div class="np-leg"><span><b>${np.occ}%</b> תפוס</span><span><b>${np.dead}%</b> מת</span><span><b>${np.tree}%</b> לעצים</span><span><b>${np.free}%</b> פנוי</span></div>
     <div class="kpis">
-      <div><b>${f1(dg.total)}</b><span>מ"ק עפר למטר רחוב</span></div>
-      <div><b>${sh}%</b><span>מרוחב הרחוב בצל</span></div>
-      <div><b>${f1(np.widest)}</b><span>מ' רצועה פנויה רציפה</span></div>
+      <div data-tip-t="מאזן העפר" data-tip="נפח החפירה לכל מטר אורך של רחוב: חפירה כללית עד מפלס התשתית, ועוד כל התעלות ובתי הגידול. השפה של הקבלן והיזם."><b>${f1(dg.total)}</b><span>מ"ק עפר למטר רחוב</span></div>
+      <div data-tip-t="צל" data-tip="החלק מרוחב הרחוב שמתחת לצמרות בגיל 30. דקל נותן כמעט אפס, עץ רחב צמרת מכסה את הרחוב."><b>${sh}%</b><span>מרוחב הרחוב בצל</span></div>
+      <div data-tip-t="הפוזיטיב של האדריכל" data-tip="הרצועה הרחבה ביותר שאין בה תעלה לכל העומק: המקום לבינוי תת-קרקעי, לחניון או למאגר השהיה."><b>${f1(np.widest)}</b><span>מ' רצועה פנויה רציפה</span></div>
     </div>`;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   const body = $('#tabbody');
@@ -444,11 +448,12 @@ function renderSide() {
 }
 
 const KNOW = `<div class="know"><h4>מה ידוע, מה מוערך ומה פתוח</h4><ol>
-  <li><b>עובדה:</b> סדר השכבות, חוקי השכנות ו-8 מידות הברזל, ממסמך המתודולוגיה ומהפרוטוקול.</li>
+  <li><b>עובדה:</b> סדר השכבות, חוקי השכנות ו-<b>8 מידות הברזל</b>, ממסמך המתודולוגיה ומהפרוטוקול.</li>
   <li><b>עובדה:</b> בסדרות הביוב והניקוז של רחוב 25 מ', רוב המספרים מסומנים "לדוגמה" וממתינים ליועץ.</li>
-  <li><b>הערכה:</b> מבחן הזעזוע דורש מקדמי המרה רשמיים מיחידות דיור לספיקה. כאן הקיבולות להמחשה בלבד.</li>
+  <li><b>הערכה:</b> מבחן הזעזוע דורש מקדמי המרה רשמיים מיחידות דיור לספיקה. <mark>כאן הקיבולות להמחשה בלבד.</mark></li>
   <li><b>הנחה:</b> רחוב עירוני עם מרתפים פרטיים עד גבול המגרש, ובלי מי תהום בעומק התשתיות.</li>
-  <li><b>שאלה פתוחה:</b> מי מאשר את ערכי מרחב התמרון לכל תשתית?</li></ol></div>`;
+  <li><b>שאלה פתוחה:</b> מי מאשר את ערכי מרחב התמרון לכל תשתית?</li></ol>
+  <div class="ex-promo"><b>תרגיל מנהרת התשתיות</b><span>11 שלבים: שאלה, תשובה, הסבר והמחשה.</span><button class="primary" data-exopen>פתיחת התרגיל</button></div></div>`;
 function findingsHTML() {
   if (!EV.F.length) return `<p class="empty"><b>אין חריגות.</b><br>הנורמלי שקט. גררו קו או החליפו חתך כדי לראות מה נשבר.</p><p class="note">${esc(PRESETS[state.preset].note)}</p>${KNOW}`;
   const order = { err: 0, warn: 1 };
@@ -518,7 +523,7 @@ function renderLoad() {
     const r = demand / l.cap, pct = Math.min(r, 1.6) / 1.6 * 100;
     return `<div class="g-row ${r > 1 ? 'over' : ''}" data-pick="${l.id}"><span class="g-n"><i class="dot" style="background:${U(l).color}"></i>${esc(lineName(l))}</span><span class="g-bar"><i style="width:${pct}%"></i><em style="right:${100 / 1.6}%"></em></span><span class="g-v">${Math.round(r * 100)}%</span></div>`;
   }).join('');
-  $('#loadPanel').innerHTML = `<div class="p-h"><b>מבחן הזעזוע</b><span class="cert" title="${CERT.ex.note}">○ קיבולות לדוגמה</span></div>
+  $('#loadPanel').innerHTML = `<div class="p-h"><b data-tip-t="מבחן הזעזוע" data-tip="צינור ל-100 תושבים ברחוב של 5,000. כל מד משווה את מספר יחידות הדיור לקיבולת הקו. מעבר לקו השחור: הקו לא יעמוד. בוחרים אופק זמן ורואים את ההתחדשות העירונית.">מבחן הזעזוע</b><span class="cert" title="${CERT.ex.note}">○ קיבולות לדוגמה</span></div>
     <div class="load-ctl"><label>יח"ד ברחוב היום <input type="number" id="units" value="${state.units}" step="10" min="0"></label>
     <div class="seg">${HORIZON.map((x, i) => `<button data-h="${i}" class="${state.horizon === i ? 'on' : ''}">${x.name}</button>`).join('')}</div></div>
     <div class="g-sum">${Math.round(demand)} יח"ד ${h.name}${h.mult > 1 ? ` (פי ${h.mult}, התחדשות עירונית, הנחה)` : ''}</div>${rows}`;
@@ -536,7 +541,7 @@ function renderRhythm() {
   for (const x of rh.inlets) o.push(`<rect x="${x - 0.4}" y="3.3" width="0.8" height="0.5" fill="${UTIL.drain.color}"/>`);
   for (let x = 0; x <= rh.L; x += 8) o.push(`<text x="${x}" y="7.7" font-size="0.7" text-anchor="middle" fill="#888">${x}</text>`);
   o.push('</svg>');
-  $('#rhythmPanel').innerHTML = `<div class="p-h"><b>קצב אורכי</b><span class="muted">48 מ' של רחוב, במבט על</span>
+  $('#rhythmPanel').innerHTML = `<div class="p-h"><b data-tip-t="קצב אורכי" data-tip="רצועה במבט על לאורך הרחוב: מה שחתך אחד לא מראה. עמוד תאורה ליד גזע, או טמון קרקע מתחת לצמרת, נצבעים באדום.">קצב אורכי</b><span class="muted">48 מ' של רחוב, במבט על</span>
     <label class="sp">מרווח בין עצים <input type="range" min="6" max="12" step="0.5" id="spacing" value="${state.spacing}"> <b>${state.spacing}</b> מ'</label></div>
     ${o.join('')}
     <div class="rh-leg"><span><i class="sw" style="background:#a5d6a7"></i>צמרת</span><span><i class="sw" style="background:#333"></i>עמוד תאורה</span><span><i class="sw sq"></i>טמון קרקע</span><span><i class="sw" style="background:${UTIL.drain.color}"></i>קולטן</span><span><i class="sw ring" style="border-color:${UTIL.sewer.color}"></i>שוחת ביוב בכביש</span></div>`;
@@ -544,7 +549,7 @@ function renderRhythm() {
 
 /* ---------- אינטראקציה ---------- */
 function setRole(k) { state.role = k; state.lenses = ROLES[k].lenses.slice(); render(); }
-function toggleLens(id) { const i = state.lenses.indexOf(id); if (i >= 0) state.lenses.splice(i, 1); else state.lenses.push(id); render(); }
+function toggleLens(id) { const i = state.lenses.indexOf(id); if (i >= 0) state.lenses.splice(i, 1); else { state.lenses.push(id); state.lastLens = id; } render(); }
 function setView(v) { state.view = v; state.vb = viewBoxFor(v); render(); }
 function select(id) { state.selected = id; state.tab = 'item'; render(); }
 function logEntry(target, text) { state.log.push({ t: new Date().toLocaleString('he-IL'), target, text }); }
@@ -642,6 +647,7 @@ menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !m
 function menuAct(a) {
   closeMenu();
   if (a === 'cover') return showCover();
+  if (a === 'exercise') return window.Exercise.show();
   if (a.startsWith('preset:')) return loadPreset(a.slice(7));
   if (a === 'export') {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -657,6 +663,22 @@ function doImport(file) {
   r.readAsText(file);
 }
 $('#home').addEventListener('click', (e) => { e.preventDefault(); state.tab = 'findings'; setView('under'); });
+
+/* הסברים צפים לכל כפתור */
+const tip = $('#tip');
+function showTip(el) {
+  const body = el.dataset.tip; if (!body) return;
+  tip.querySelector('b').textContent = el.dataset.tipT || '';
+  tip.querySelector('span').textContent = body;
+  tip.hidden = false;
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = Math.min(window.innerWidth - tw - 8, Math.max(8, r.left + r.width / 2 - tw / 2));
+  let y = r.bottom + 8; if (y + th > window.innerHeight - 8) y = r.top - th - 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+document.addEventListener('mouseover', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else tip.hidden = true; });
+document.addEventListener('focusin', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
+document.addEventListener('scroll', () => (tip.hidden = true), true);
 
 /* כריכה */
 function coverArt() {
