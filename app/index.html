@@ -13,12 +13,14 @@
 <header class="topbar">
   <a class="brand" href="#" id="home" title="חזרה לחתך">רנטגן הרחוב</a>
   <span class="brand-sub">חתך הוא לא תמונה של מיקום, אלא תמונה של חופש</span>
+  <button class="ex-open" data-exopen data-tip="תרגיל הקורס, שלב אחרי שלב: השאלה, מקום לתשובה שלך, התשובה, ההסבר והמחשה. 11 שלבים, מהמונח ועד שני הקיצונים." data-tip-t="תרגיל: מנהרת תשתיות">תרגיל: מנהרת תשתיות</button>
   <nav class="roles" id="roles" aria-label="עמדת צפייה"></nav>
-  <button class="logo" id="aiMenuBtn" aria-haspopup="true" aria-expanded="false" title="תפריט">
+  <button class="logo" id="aiMenuBtn" data-tip-t="תפריט" data-tip="פתיחה, התרגיל, שלושה חתכים מוכנים, ייצוא, ייבוא, הדפסה ואיפוס." aria-haspopup="true" aria-expanded="false" title="תפריט">
     <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="26" height="9" fill="none" stroke="currentColor" stroke-width="2"/><line x1="3" y1="12" x2="29" y2="12" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="16" width="7" height="3" fill="currentColor"/></svg>
   </button>
   <div class="ai-menu" id="aiMenu" hidden>
     <button data-act="cover">פתיחה: למה ואיך</button>
+    <button data-act="exercise">תרגיל: מנהרת תשתיות</button>
     <div class="menu-h">חתך מוכן</div>
     <button data-act="preset:proposed">מוצע: "הרגיל החכם"</button>
     <button data-act="preset:scattered">קיים: המודל המפוזר</button>
@@ -39,14 +41,16 @@
       <p id="subline"></p>
     </div>
     <div class="lensbar" id="lensbar" role="toolbar" aria-label="עדשות"></div>
+    <div class="lenscap" id="lenscap"></div>
     <div class="canvas-wrap">
       <svg id="mini" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="מפת מיקום: הרחוב המלא"></svg>
       <svg id="section" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="חתך רחוב"></svg>
       <div class="views" id="views">
-        <button data-view="full">רחוב מלא</button>
-        <button data-view="under">תת-קרקע</button>
-        <button data-view="top">1.5 מ' עליונים</button>
+        <button data-view="full" data-tip-t="רחוב מלא" data-tip="מבתים לבתים: בניינים, מרתפים, עצים בבגרות ועוגנים. קנה מידה אמיתי.">רחוב מלא</button>
+        <button data-view="under" data-tip-t="תת-קרקע" data-tip="כל רוחב הרחוב, מוגדל לשכבת התשתיות. מעליו מפת מיקום של הרחוב המלא, לחיצה עליה מזיזה את המבט.">תת-קרקע</button>
+        <button data-view="top" data-tip-t="1.5 המטרים העליונים" data-tip="חצי רחוב בהגדלה: שם יושבות רוב התשתיות, ושם הצפיפות האמיתית. בלי מתיחה של הגובה.">1.5 מ' עליונים</button>
       </div>
+      <div class="legend" id="legend"></div>
       <div class="hint" id="hint">גוררים קו כדי להזיז אותו. גלגלת: זום. לחיצה: פרטים.</div>
     </div>
     <div class="bottom">
@@ -58,10 +62,10 @@
   <aside class="side">
     <div class="metrics" id="metrics"></div>
     <div class="tabs" role="tablist">
-      <button data-tab="findings" class="on">ממצאים</button>
-      <button data-tab="item">פריט</button>
-      <button data-tab="rules">כללים</button>
-      <button data-tab="log">יומן תיקונים</button>
+      <button data-tab="findings" class="on" data-tip-t="ממצאים" data-tip="כל החריגות והנקודות לבדיקה, מהחמור לקל. לחיצה על ממצא בוחרת את הקו בחתך.">ממצאים</button>
+      <button data-tab="item" data-tip-t="פריט" data-tip="הקו או העץ שנבחר: הפיזיקה, הפתרון, השכנים בחתך, וכל המידות לעריכה.">פריט</button>
+      <button data-tab="rules" data-tip-t="כללים" data-tip="15 הכללים שהכלי בודק, כל אחד עם רמת ודאות. אפשר לכבות כלל או לשנות ערך, והשינוי נרשם ביומן.">כללים</button>
+      <button data-tab="log" data-tip-t="יומן תיקונים" data-tip="כל עצירה ושינוי כלל, עם תאריך. נשמר גם כשמחליפים חתך.">יומן תיקונים</button>
     </div>
     <div class="tabbody" id="tabbody"></div>
   </aside>
@@ -92,12 +96,24 @@
     <div class="cover-btns">
       <button id="coverGo" class="primary">פתיחה</button>
       <button id="coverShare">שיתוף</button>
+      <button data-exopen class="ghost" onclick="document.getElementById('cover').hidden=true">לתרגיל מנהרת התשתיות</button>
     </div>
   </div>
 </div>
 
+<div class="exercise" id="exercise" hidden>
+  <div class="ex-top">
+    <div class="ex-brand"><b>תרגיל: מנהרת תשתיות</b><span>רחוב לפני התחדשות עירונית. מתחילים מאי-ידיעה, ומסיימים בשתי חלופות.</span></div>
+    <button id="exClose" class="ex-close" data-tip="חזרה לחתך הרחוב">חזרה לחתך</button>
+  </div>
+  <nav class="ex-nav" id="exNav" aria-label="שלבי התרגיל"></nav>
+  <div class="ex-body" id="exBody"></div>
+</div>
+
+<div class="tip" id="tip" hidden><b></b><span></span></div>
 <div class="toast" id="toast" hidden></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="exercise.js"></script>
 </body>
 </html>
