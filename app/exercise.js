@@ -5,9 +5,9 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const KEY = 'street-xray-exercise-v1';
-let ex = { step: 0, open: {}, notes: {}, ctl: {} };
+let ex = { step: 0, open: {}, notes: {}, ctl: {}, quiz: {}, self: {}, cloud: '', name: '' };
 try { ex = Object.assign(ex, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* ריק */ }
-const save = () => localStorage.setItem(KEY, JSON.stringify(ex));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(ex)); if (typeof cloudSave === 'function') cloudSave(); };
 const C = { sewer: '#7b5a48', drain: '#00838f', water: '#1565c0', elec: '#d9711c', tel: '#6a4fb0', gas: '#b38600', bad: '#e0182d', good: '#1e8e3e', ink: '#141414', mute: '#8a8f94', soil: '#f4efe6' };
 
 /* ---------- כלי שרטוט, ביחידות מטר ---------- */
@@ -198,6 +198,195 @@ const ILL = {
   }
 };
 
+/* ---------- הפתרון הוויזואלי: שרטוט עם מידות, שמות ומספרי הפניה ---------- */
+const co = (x, y, n, r = 0.55) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.ink}"/><text x="${x}" y="${y + r * 0.4}" font-size="${r * 1.15}" fill="#fff" text-anchor="middle" font-weight="800">${n}</text>`;
+const box = (x, y, w, h, label, f = '#fff', size = 0.6, c = C.ink) => rect(x, y, w, h, f, C.ink, 1.1) + t(x + w / 2, y + h / 2 + size * 0.36, label, size, { w: 700, c });
+const lab = (x, y, s, size = 0.55, o = {}) => t(x, y, s, size, Object.assign({ halo: true }, o));
+const toR = (x, y, s, size = 0.55, o = {}) => lab(x, y, s, size, Object.assign({ a: 'end' }, o)); // טקסט שנמשך ימינה מ-x
+const toL = (x, y, s, size = 0.55, o = {}) => lab(x, y, s, size, Object.assign({ a: 'start' }, o)); // טקסט שנמשך שמאלה מ-x
+function dV(x, y1, y2, label, c = C.ink, size = 0.5) { return line(x, y1, x, y2, c, 1) + line(x - 0.2, y1, x + 0.2, y1, c, 1) + line(x - 0.2, y2, x + 0.2, y2, c, 1) + toL(x - 0.3, (y1 + y2) / 2 + size * 0.35, label, size, { c }); }
+function dVr(x, y1, y2, label, size = 0.5, c = C.ink) { return line(x, y1, x, y2, c, 1) + line(x - 0.2, y1, x + 0.2, y1, c, 1) + line(x - 0.2, y2, x + 0.2, y2, c, 1) + toR(x + 0.3, (y1 + y2) / 2 + size * 0.35, label, size, { c }); }
+function dH(x1, x2, y, label, c = C.ink, size = 0.5) { return line(x1, y, x2, y, c, 1) + line(x1, y - 0.2, x1, y + 0.2, c, 1) + line(x2, y - 0.2, x2, y + 0.2, c, 1) + lab((x1 + x2) / 2, y - 0.25, label, size, { c }); }
+const tree = (x, r = 2.6, h = 4) => `<ellipse cx="${x}" cy="${-h - r * 0.7}" rx="${r}" ry="${r * 0.8}" fill="#cfe8d0" stroke="#4c8b52" vector-effect="non-scaling-stroke"/>` + line(x, 0, x, -h, '#6d4c41', 2.2);
+
+const SOL = {
+  case: { svg() {
+      let s = t(32, 0.6, 'שכבה 1: התשתית', 0.75, { w: 800 }) + t(8, 0.6, 'שכבה 2: המקום', 0.75, { w: 800 });
+      ['מונח', 'תפקיד', 'מראה', 'מידות', 'מרכיבים'].forEach((n, i) => { s += box(26, 1.5 + i * 2.3, 12, 1.8, n, '#f3f3f3'); });
+      ['מצב קיים', 'תכניות חלות', 'מדידות', 'בינוי מרבי'].forEach((n, i) => { s += box(2, 1.5 + i * 2.3, 12, 1.8, n, '#f3f3f3'); });
+      s += box(16.3, 5.4, 7.4, 3, 'חלופות', '#fff4c2', 0.85);
+      s += arrow(25.8, 6.9, 23.9, 6.9, C.ink, 1.6) + arrow(14.2, 6.9, 16.1, 6.9, C.ink, 1.6);
+      s += t(20, 9.6, 'רק אחרי שתי השכבות', 0.55, { c: '#555' });
+      s += co(38.9, 0.4, 1) + co(14.9, 0.4, 2) + co(20, 4.6, 3);
+      return svgWrap('0 -0.6 40 13.4', s); },
+    read: ['<b>שכבת התשתית</b>: חמש שאלות על האלמנט עצמו, לפני שיודעים איפה הוא.', '<b>שכבת המקום</b>: ארבעה מקורות מידע על הרחוב הספציפי.', 'החלופות נולדות <b>רק במפגש</b> של שתי השכבות. מי שמתחיל מהתיבה הצהובה מדלג על שתיהן.'] },
+  terms: { svg() {
+      let s = ground(-15, 31, 9);
+      s += rect(3.6, 1.6, 8.8, 4.8, '#bdbdbd', C.ink, 1.2) + rect(4, 2, 8, 4, '#fff', C.ink, 1);
+      s += personAt(5.6, 6) + pipe(10.8, 2.8, 0.6, C.water) + pipe(10.8, 3.8, 0.5, C.elec) + pipe(10.8, 4.8, 0.45, C.tel);
+      s += `<rect x="9.9" y="2.2" width="1.8" height="3.3" fill="none" stroke="${C.good}" stroke-width="1.4" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>`;
+      s += line(-14, 7.6, 30, 7.6, C.mute, 1, '6 3');
+      s += line(11.2, 2.8, 17.2, 1.2, C.mute, 0.8) + co(17.8, 1.2, 1) + toR(18.6, 1.4, 'קו תשתית תת-קרקעי: כל קו (החוק)');
+      s += line(11.8, 3.8, 17.2, 4.2, C.mute, 0.8) + co(17.8, 4.2, 2) + toR(18.6, 4.4, 'מובל אחוד: כמה קווים יחד (תמ"א 1)');
+      s += line(5.6, 4.6, -1.2, 3, C.mute, 0.8) + co(-1.8, 3, 3) + toL(-2.6, 3.2, 'מנהרת תשתיות: אדם הולך בתוכה');
+      s += line(3, 7.6, -1.2, 6.3, C.mute, 0.8) + co(-1.8, 6.3, 4) + toL(-2.6, 6.5, 'תת"ק: מה שמסומן במפת המדידה');
+      s += t(8, -1, 'אותו אלמנט, ארבע נקודות מבט', 0.7, { w: 800 });
+      return svgWrap('-15 -2.2 46 11', s); },
+    read: ['<b>הקו עצמו</b>: החוק רואה כל צינור כ"קו תשתית תת-קרקעי".', '<b>האיגוד</b> (המסגרת הירוקה): תמ"א 1 מתעניינת בכך שכמה קווים חולקים רצועה אחת.', '<b>החלל</b>: המפרט ההנדסי מתאר מבנה שאדם הולך בתוכו.', '<b>המיפוי</b> (הקו המקווקו): במפות מדידה וביצוע זה תת"ק, מה שצריך לאתר ולחשוף.'] },
+  size: { svg() {
+      let s = ground(-4, 30, 9.5), cx = 13, top = 1.6;
+      s += rect(cx - 6, top, 12, 5, 'none', C.mute, 1.2, '5 3') + rect(cx - 4, top, 8, 3.5, '#fff', C.ink, 1.8) + rect(cx - 2, top, 4, 3, 'none', C.mute, 1.2, '2 2');
+      s += personAt(cx - 3, top + 3.5);
+      s += dH(cx - 6, cx + 6, top + 6.2, "12 מ' (מקסימום)", C.mute) + dH(cx - 4, cx + 4, top + 4.4, "8 מ' (הערכה)", C.ink) + dH(cx - 2, cx + 2, top - 0.5, "4 מ' (מינימום)", C.mute);
+      s += dV(cx - 6.6, top, top + 5, "5 מ'", C.mute) + dV(cx + 4.6, top, top + 3.5, "3.5", C.ink) + dV(cx + 2.4, top, top + 3, "3", C.mute);
+      s += dV(cx + 8, 0, top, '? כיסוי', C.bad) + toR(cx + 6.4, top + 5.6, '? עובי קיר', 0.5, { c: C.bad });
+      s += t(cx - 3, top + 1.4, '1.75', 0.42, { c: '#555' });
+      s += co(cx + 1.8, top + 1.9, 1) + co(cx + 5.6, top + 0.6, 2) + co(cx - 3.9, top + 1.2, 3, 0.45) + co(cx + 9, 0.8, 4);
+      return svgWrap('-4 -1 34 11', s); },
+    read: ['<b>קו שחור עבה</b>: ההערכה, 8 על 3.5 מ\' לדוגמה.', '<b>קווים אפורים מקווקוים</b>: הטווח מהתרגיל, מ-4 על 3 מ\' ועד 12 על 5 מ\'.', '<b>האדם</b> (1.75 מ\') נותן קנה מידה. בלעדיו אי אפשר לבדוק את ההערכה בעין.', '<b>באדום</b>: מה שעוד לא ידוע. עומק הכיסוי ועובי הקיר הם שאלות ליועץ, לא מספרים.'] },
+  hierarchy: { svg() {
+      let s = ground(-1, 26, 5) + rect(-1, -0.15, 5.1, 0.15, '#d8d8d8', 'none') + rect(20.9, -0.15, 5.1, 0.15, '#d8d8d8', 'none');
+      const P = [['sewer', 'ביוב', 12.5, 3.3, 0.5], ['drain', 'ניקוז', 15.6, 2.5, 0.9], ['water', 'מים', 8.6, 1.4, 0.35], ['gas', 'גז', 18.6, 1.2, 0.3], ['elec', 'חשמל', 2.6, 1.0, 0.35], ['tel', 'תקשורת', 22.6, 0.7, 0.3]];
+      P.forEach(([k, n, x, y, d], i) => { s += pipe(x, y, d, C[k]) + lab(x, y + d / 2 + 0.65, n, 0.5, { c: C[k], w: 700 }) + co(x + d / 2 + 0.55, y - 0.35, i + 1, 0.4); });
+      s += arrow(25.6, 0.4, 25.6, 4.2, C.mute, 1) + t(25.3, 4.7, 'עמוק', 0.45, { c: '#555', a: 'start' });
+      s += t(12.5, -0.8, 'המספר: סדר הכניסה לסקיצה. המיקום סכמטי, לדוגמה', 0.5, { c: '#555' });
+      return svgWrap('-1.5 -1.6 28.5 7', s); },
+    read: ['<b>ביוב</b> נכנס ראשון: הוא קובע עומק ושיפוע, ולכן תופס את המרכז והעומק.', '<b>ניקוז</b>: גם הוא בכבידה, ובקוטר גדול.', '<b>מים</b>: בלחץ, מתכופף סביב הקווים שנקבעו, ומעל הביוב.', '<b>גז</b>: נקבע לפי הרחקות בטיחות.', '<b>חשמל</b> ו<b>תקשורת</b> (6): רדודים וגמישים, נכנסים אחרונים.'] },
+  shaft: { svg() {
+      let s = rect(-1, 0, 42, 25, '#eeeeee', 'none') + rect(-1, 0, 42, 4, '#f7f7f7', 'none') + rect(-1, 21, 42, 4, '#f7f7f7', 'none');
+      s += rect(-1, 8.5, 42, 8, '#dbe7f5', '#5f7fa8', 1.2, '6 3') + t(27, 12.9, 'מנהרה מתחת למסעה, לאורך הרחוב', 1.19, { c: '#3d5f8a', w: 700 });
+      s += rect(4, -10, 26, 10, '#f3f3f3', '#9a9a9a', 1.2) + t(10, -6.2, 'מבנה ציבור', 1.44, { w: 800 }) + rect(5, -9, 24, 8, 'none', C.mute, 1, '3 2') + t(10, -4.6, 'חניון ציבורי, מתחת', 0.94, { c: '#555' });
+      s += rect(12, -16, 12, 6, 'none', C.good, 1.2, '4 2') + toL(11.6, -13.2, 'חצר שירות', 1.1, { c: C.good, w: 700 });
+      s += rect(17, -12, 2, 20.5, '#fff4c2', C.ink, 1, '3 2') + rect(16.5, -14.5, 3, 3, '#ffd54f', C.ink, 1.6) + t(18, -12.6, 'פיר', 0.94, { w: 800 });
+      s += arrow(29, -13, 19.8, -13, C.good, 1.6) + toR(25, -13.4, 'גישת שירות', 0.85, { c: C.good });
+      s += dH(16.5, 19.5, -15.2, "3 מ'", C.ink, 0.8) + dV(-0.4, 0, 25, "25 מ'", C.mute, 0.9);
+      s += arrow(26, 2, 26, 0.3, C.ink, 1.2) + toR(26.8, 2.6, 'החזית נשארת לרחוב', 0.85);
+      s += co(40, 10.6, 1, 0.8) + co(20, 3, 2, 0.8) + co(20.4, -14.9, 3, 0.8) + co(23.4, -16.4, 4, 0.8) + co(25.2, 3.4, 5, 0.8);
+      s += t(20, -18, 'מבט על', 1.36, { w: 800 });
+      return svgWrap('-2 -19.5 44 45', s); },
+    read: ['<b>המנהרה</b> (כחול מקווקו) רצה לאורך הרחוב, מתחת למסעה.', '<b>חיבור ניצב</b> (צהוב בהיר) עובר מתחת למבנה ומחבר את המנהרה לפיר.', '<b>הפיר</b> (צהוב, 3 על 3 מ\' לדוגמה): הדרך האנכית פנימה, כמו פיר מדרגות או מעליות.', '<b>חצר השירות</b> מאחור: משם נכנסים, ולא דרך החניון.', '<b>החזית</b> נשארת פעילה לרחוב, בלי פתח טכני.'] },
+  sewer: { svg() {
+      const sx = 1 / 3, vy = 2; // אורך: 3 מ' ביחידה. עומק: חצי מטר ביחידה. הגזמה פי 6
+      let s = `<rect x="0" y="0" width="40" height="${3.2 * vy}" fill="${C.soil}"/>` + line(0, 0, 40, 0, C.ink, 1.8) + t(20, -0.5, 'פני רחוב שטוח', 0.55, { c: '#555' });
+      const d = (m) => 2.0 + 0.005 * m;
+      s += line(0, d(0) * vy, 40, d(120) * vy, C.sewer, 2.6);
+      [0, 40, 80, 120].forEach((m) => { const x = m * sx; s += rect(x - 0.35, 0, 0.7, d(m) * vy, '#fff', C.mute, 1) + lab(x, d(m) * vy + 1, `${d(m).toFixed(1)} מ'`, 0.55, { w: 700, c: m === 120 ? C.bad : C.ink }) + lab(x, -1.3, `${m} מ'`, 0.45, { c: '#777' }); });
+      s += box(11, 2.2, 18, 1.6, "ירידה = 0.5% × 120 מ' = 0.6 מ'", '#fff4c2', 0.55);
+      s += co(-0.9, d(0) * vy, 1) + co(20, d(60) * vy - 0.9, 2) + co(13.3, -2.3, 3, 0.45) + co(40.9, d(120) * vy, 4);
+      s += t(20, 3.2 * vy + 1, 'חתך אורך, הגזמה אנכית פי 6. המספרים לדוגמה, לא לתכנון', 0.5, { c: '#555' });
+      return svgWrap('-2 -3.2 44 11.8', s); },
+    read: ['<b>עומק התחלה</b>: 2.0 מ\' לדוגמה, נמוך מחיבורי הבניינים שמגיעים בשיפוע.', '<b>הקו החום</b> יורד בשיפוע מינימלי רציף, 0.5% לדוגמה.', '<b>השוחות</b> (המלבנים הלבנים) כל 40 מ\', ובכל אחת עומק גדול יותר.', '<b>עומק הסוף</b>: 2.6 מ\'. ברחוב שטוח, כל 120 מ\' מוסיפים 0.6 מ\' עומק, ולכן ברחוב ארוך צריך לבדוק שאיבה.'] },
+  pump: { svg() {
+      let s = ground(-14, 32, 9.5);
+      s += building(-12, 10, 3, 'בניין עם מרתף', 6.5);
+      s += rect(-5.2, 6.5, 2.2, 1.4, '#e7f0e8', C.good, 1.4) + `<circle cx="-4.1" cy="7.1" r="0.45" fill="#fff" stroke="${C.good}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+      s += `<path d="M-4.1 6.6 V1.4 H11.9" fill="none" stroke="${C.good}" stroke-width="2.4" vector-effect="non-scaling-stroke" marker-end="url(#exA)"/>`;
+      s += rect(11.9, 0, 1.8, 3.8, '#fff', C.sewer, 1.4) + pipe(12.8, 3.3, 0.6, C.sewer) + lab(12.8, 4.5, 'ביוב עירוני', 0.5, { c: C.sewer, w: 700 });
+      s += `<path d="M12.3 3.9 l1 1 m0 -1 l-1 1" stroke="${C.bad}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` + toR(14.2, 5.3, 'לא לתחתית הצינור', 0.45, { c: C.bad });
+      s += pipe(19, 1.2, 0.35, C.water) + lab(19, 2.1, 'מים בלחץ', 0.5, { c: C.water, w: 700 });
+      s += dV(-12.6, 0, 6.5, "6.5 מ' לדוגמה", '#5f6b7a') + dV(15.6, 0, 3.3, "3.3 מ'", C.sewer);
+      s += co(-6, 7.2, 1, 0.45) + co(-2.9, 6.4, 2, 0.45) + co(4, 0.6, 3) + co(12.8, -0.9, 4) + co(14, 3.3, 5, 0.45) + co(19.9, 0.5, 6, 0.45);
+      return svgWrap('-15 -11 47 21.5', s); },
+    read: ['<b>בור איסוף</b> בתחתית המרתף, בתוך תחום הבניין.', '<b>משאבה</b>: מרימה את השפכים, כי הם נמוכים מהביוב העירוני.', '<b>קו סניקה</b> (ירוק) עולה <b>מעל</b> מפלס הביוב, ואז פונה לרחוב.', '<b>שוחה</b>: נקודת החיבור המסודרת, משם ממשיכים בכבידה.', '<b>ביוב עירוני</b>: ה-X האדום מסמן את הטעות של הניסיון הראשון, חיבור לתחתית הצינור.', '<b>מים</b>: בלחץ, ולכן רדודים ולא צריכים משאבה או שיפוע.'] },
+  water: { svg() {
+      let s = ground(-1, 26, 4) + rect(-1, -0.15, 5.1, 0.15, '#d8d8d8', 'none') + rect(19.9, -0.15, 5.1, 0.15, '#d8d8d8', 'none');
+      for (let m = 0; m <= 3.5; m += 0.5) s += line(25.2, m, 25.6, m, C.mute, 1) + (m % 1 === 0 ? toL(25.1, m + 0.15, `${m} מ'`, 0.38, { c: '#666' }) : '');
+      const P = [['tel', 'תקשורת', 4, 0.6], ['elec', 'חשמל', 7, 0.9], ['water', 'מים', 10, 1.3], ['sewer', 'ביוב', 13, 2.8]];
+      P.forEach(([k, n, x, y]) => { s += pipe(x, y, 0.4, C[k]) + lab(x, y + 0.75, n, 0.45, { c: C[k], w: 700 }) + line(x + 0.3, y, 24.9, y, C[k], 0.6, '2 3'); });
+      s += `<circle cx="10" cy="3.4" r="0.2" fill="none" stroke="${C.bad}" stroke-width="1.2" stroke-dasharray="2 1" vector-effect="non-scaling-stroke"/>` + toR(10.5, 3.6, 'כך היה בסכמה של הבינה', 0.4, { c: C.bad });
+      s += arrow(16.5, 1.4, 16.5, 2.65, C.good, 1.4) + toR(17, 2.1, 'הפרדה: לפי יועץ ותקן', 0.42, { c: C.good, w: 700 });
+      s += co(2.6, 0.6, 1, 0.4) + co(11.2, 1.3, 2, 0.4) + co(14.2, 2.8, 3, 0.4) + co(25.4, -0.6, 4, 0.4);
+      return svgWrap('-1.5 -1.3 28.5 5.8', s); },
+    read: ['<b>סדר העומקים</b>: תקשורת וחשמל רדודים, מים באמצע, ביוב בתחתית. העומקים לדוגמה בלבד.', '<b>מים מעל הביוב</b>: אם צינור ביוב דולף, הוא לא מטפטף על צינור מי השתייה.', '<b>הביוב</b> הכי עמוק, כי הוא תלוי שיפוע. העיגול האדום המקווקו מראה איפה הבינה שמה את המים בטעות.', '<b>סרגל העומק</b> מימין: בודקים בו סדר, לא מידה מדויקת. את המרחק בין הקווים קובעים יועץ ותקן.'] },
+  drain: { svg() {
+      let s = ground(-3, 26, 4.5);
+      s += rect(-3, -0.2, 7, 0.2, '#d8d8d8', 'none') + `<path d="M4 0 L25 -0.6" stroke="${C.ink}" stroke-width="1.8" fill="none" vector-effect="non-scaling-stroke"/>`;
+      s += arrow(16, -0.9, 11, -0.75, C.drain, 1.4) + arrow(10, -0.7, 5.2, -0.55, C.drain, 1.4) + toR(16.5, -1.0, 'שיפוע רוחבי אל אבן השפה', 0.45, { c: C.drain });
+      s += rect(3.7, 0, 0.7, 1.1, '#fff', C.drain, 1.4) + line(4.05, 1.1, 8.2, 2.1, C.drain, 1.6) + pipe(9, 2.2, 1.2, C.drain);
+      s += line(10.1, 1.6, 10.1, 2.8, C.drain, 1) + line(9.9, 1.6, 10.3, 1.6, C.drain, 1) + line(9.9, 2.8, 10.3, 2.8, C.drain, 1) + toR(10.5, 2.35, 'קוטר 60 עד 150 ס"מ', 0.45, { c: C.drain, w: 700 });
+      s += rect(-2.4, 0, 4.6, 2.4, '#e3f1e4', '#4c8b52', 1.2, '3 2') + tree(-0.1, 1.3, 2.3) + arrow(3.6, 0.4, 2.4, 0.9, '#4c8b52', 1.4) + lab(-0.1, 2.0, 'נפח השהיה', 0.42, { c: '#2e6b34', w: 700 });
+      s += pipe(17, 3, 0.4, C.sewer) + lab(17, 3.8, 'ביוב: נפרד, מהבניינים', 0.45, { c: C.sewer, w: 700 });
+      s += co(18, -1.9, 1, 0.42) + co(4.05, -0.9, 2, 0.42) + co(9, 3.3, 3, 0.42) + co(-2.4, -3.5, 4, 0.42) + co(18.6, 2.6, 5, 0.42);
+      return svgWrap('-3.5 -4.6 30 9.3', s); },
+    read: ['<b>פני המסעה</b> נוטים אל אבן השפה, והמים זורמים אליה.', '<b>קולטן</b> באבן השפה: נקודת הכניסה של מי הגשם.', '<b>צינור הניקוז</b>: קוטר גדול, 60 עד 150 ס"מ לפי המקור, כי השיא מגיע בדקות.', '<b>בית הגידול</b> של העץ קולט חלק מהמים ומשהה אותם, ולכן הצינור יכול לקטון.', '<b>הביוב</b> הוא מערכת אחרת: מגיע מהבניינים, ונפרד מהניקוז.'] },
+  extremes: { svg() {
+      let s = ground(-1, 57, 10);
+      s += t(42.5, -8.5, 'א. רחבה, מפלס אחד', 0.8, { w: 800 }) + t(12.5, -8.5, 'ב. צרה, שני מפלסים', 0.8, { w: 800 });
+      s += rect(37.6, 1.2, 9.8, 4.4, '#bdbdbd', C.ink, 1.4) + rect(38, 1.6, 9, 3.6, '#fff', C.ink, 1) + personAt(39.2, 5.2);
+      s += rect(37.6, -0.45, 9.8, 0.45, '#f8c9cf', 'none') + tree(32, 2.4, 3.6) + tree(53, 2.4, 3.6);
+      s += dH(37.6, 47.4, 6.6, "כ-9.8 מ' תפוסים", C.ink, 0.85) + dVr(48.2, 1.2, 5.6, "כ-4.4 מ'", 0.85);
+      s += rect(0.4, 1.0, 3.8, 7.6, '#bdbdbd', C.ink, 1.4) + rect(0.8, 1.4, 3, 3.2, '#fff', C.ink, 1) + rect(0.8, 5.0, 3, 3.2, '#fff', C.ink, 1) + personAt(1.6, 4.6) + personAt(1.6, 8.2);
+      s += rect(4.4, -0.45, 20.6, 0.45, '#cfe8d0', 'none'); [8, 13, 18, 23].forEach((x) => { s += tree(x, 2.2, 3.6); });
+      s += dH(0.4, 4.2, 10.4, "כ-3.8 מ'", C.ink, 0.85) + dVr(5.4, 1.0, 8.6, "כ-7.6 מ'", 0.85);
+      s += line(28, -9, 28, 10, C.mute, 1, '4 3');
+      s += co(42.5, 7.6, 1) + co(52.6, 2, 2) + co(42.5, -1.2, 3) + co(5.4, 10.1, 1) + co(9.6, 6, 2) + co(14.5, -1.2, 3);
+      s += t(28, 12.4, 'אותו רחוב, 25 מ\'. המידות לדוגמה, בתוך טווח ההערכה', 0.8, { c: '#555' });
+      return svgWrap('-1.5 -10 59 23.4', s); },
+    read: ['<b>רוחב התפיסה</b> מתחת לרחוב: כ-9.8 מ\' בחלופה א, כ-3.8 מ\' בחלופה ב.', '<b>העומק</b>: כ-4.4 מ\' מול כ-7.6 מ\'. הצרה מחליפה רוחב בעומק, ומשלמת בגישה אנכית ובתחזוקה.', '<b>הפס מעל הקרקע</b>: ורוד, עצים מוגבלים מעל המנהרה. ירוק, רצועה פנויה לעצים ולמרתפים.'] },
+  lessons: { svg() {
+      const N = ['אי-ידיעה', 'סקיצה', 'ביקורת', 'השלב הבא', 'תיקון הבינה'], R = 6.2; let s = '';
+      const P = N.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [R * Math.cos(a) * -1, R * Math.sin(a)]; });
+      P.forEach(([x, y], i) => { const [nx, ny] = P[(i + 1) % 5]; const k = 0.28; s += arrow(x + (nx - x) * k, y + (ny - y) * k, x + (nx - x) * (1 - k), y + (ny - y) * (1 - k), C.mute, 1.4); });
+      P.forEach(([x, y], i) => { s += `<circle cx="${x}" cy="${y}" r="1.9" fill="${i === 4 ? '#fff4c2' : '#f3f3f3'}" stroke="${C.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>` + t(x, y + 0.25, N[i], 0.6, { w: 800 }) + co(x + 1.5, y - 1.5, i + 1, 0.45); });
+      s += t(0, 0, 'כל שלב', 0.7, { c: '#555' }) + t(0, 0.9, 'נולד מהקודם', 0.7, { c: '#555' });
+      return svgWrap('-10 -9.2 20 18', s); },
+    read: ['<b>אי-ידיעה</b>: נקודת הפתיחה, לא כישלון.', '<b>סקיצה</b>: שאלה שמזמינה ביקורת.', '<b>ביקורת</b>: מצמצמת לדבר אחד שחוסם.', '<b>השלב הבא</b>: נולד מהקודם, לא מתוכנן מראש.', '<b>תיקון הבינה</b> (צהוב): כשסדר העומקים לא הגיוני, עוצרים ומתקנים, וחוזרים למעגל.'] }
+};
+
+/* ---------- ניקוד: שאלת בחירה לכל שלב, ודירוג עצמי של התשובה הכתובה ---------- */
+const QUIZ = [
+  ['מה הצעד הראשון הנכון?', ['לשרטט חלופה ראשונה למנהרה', 'להבין את התשתית ואת המקום, לפני כל צורה', 'לבחור רוחב סטנדרטי ולבדוק אם הוא נכנס'], 1],
+  ['איזה מונח מתאר מבנה שאדם הולך בתוכו?', ['קו תשתית תת-קרקעי', 'מובל אחוד', 'מנהרת תשתיות'], 2],
+  ['מהו הטווח המוערך בתרגיל לגובה הפנימי?', ["1 עד 2 מ'", "3 עד 5 מ'", "8 עד 10 מ'"], 1],
+  ['איזה קו הכי פחות גמיש, ולכן מכתיב את החתך?', ['תקשורת', 'חשמל', 'ביוב'], 2],
+  ['מאיפה נכנסים לתשתית במבנה הציבור, אחרי התיקון?', ['דרך החניון הציבורי', 'דרך פיר אנכי מחצר שירות מאחור', 'מהחזית הראשית לרחוב'], 1],
+  ["רחוב שטוח באורך 120 מ', ושיפוע הביוב 0.5%. בכמה הביוב מעמיק עד סוף הרחוב?", ["0.06 מ'", "0.6 מ'", "6 מ'"], 1],
+  ['לאן מתחבר קו הסניקה?', ['לתחתית הצינור העירוני', 'לשוחה או לנקודת חיבור מסודרת', 'לקו המים'], 1],
+  ['מה לא היה נכון בסכמה של הבינה?', ['הביוב היה רדוד מדי', 'המים היו מתחת לביוב', 'חסר בה קו חשמל'], 1],
+  ['מאיפה נכנסים מי הגשם למערכת הניקוז?', ['מחיבורי הבתים', 'מקולטנים בקו אבן השפה', 'משוחות הביוב'], 1],
+  ['איזו חלופה משאירה יותר מקום לעצים מעליה?', ['רחבה, מפלס אחד', 'צרה, כמה מפלסים', 'אין הבדל'], 1],
+  ['מה תפקיד הסקיצה בתרגיל?', ['תוצאה סופית להגשה', 'שאלה שמזמינה ביקורת', 'איור למצגת'], 1]
+];
+const MAX_STEP = 4;
+function quizPts(i) { const q = ex.quiz[i]; if (!q || !q.ok) return 0; return q.tries === 1 ? 2 : q.tries === 2 ? 1 : 0; }
+function stepPts(i) { return quizPts(i) + (ex.self[i] ?? 0); }
+function totalPts() { return QUIZ.reduce((a, _, i) => a + stepPts(i), 0); }
+function quizHTML(i) {
+  const [q, opts, ok] = QUIZ[i], st = ex.quiz[i] || { tries: 0, picks: [] }, done = st.ok || st.tries >= 3 || (ex.open[i] && !st.ok);
+  const fb = st.ok ? `<p class="qz-fb good">נכון. ${quizPts(i) === 1 ? 'נקודה אחת' : quizPts(i) + ' נקודות'}.</p>` : done ? `<p class="qz-fb bad">${st.tries ? 'התשובה הנכונה מסומנת.' : 'התשובה נחשפה לפני מענה, ולכן אין ניקוד.'} 0 נקודות.</p>` : st.tries ? `<p class="qz-fb bad">לא בדיוק. נסו שוב: ${st.tries === 1 ? 'נקודה אחת' : 'בלי ניקוד'} על תשובה נכונה עכשיו.</p>` : '<p class="qz-fb muted">תשובה נכונה בניסיון הראשון: 2 נקודות. בשני: נקודה אחת.</p>';
+  return `<div class="ex-card ex-qz"><div class="ex-lab">בדיקה מהירה <span class="qz-pts">${quizPts(i)} מתוך 2</span></div><p>${q}</p>
+    <div class="qz-opts">${opts.map((o, k) => `<button data-qz="${i}" data-k="${k}" class="${(st.picks || []).includes(k) ? (k === ok ? 'ok' : 'no') : ''} ${done && k === ok ? 'ok' : ''}" ${done || st.ok || (st.picks || []).includes(k) ? 'disabled' : ''}>${o}</button>`).join('')}</div>${fb}</div>`;
+}
+function selfHTML(i) {
+  const has = (ex.notes[i] || '').trim().length > 3, v = ex.self[i];
+  return `<div class="ex-card ex-self"><div class="ex-lab">דירוג עצמי של התשובה שכתבתי <span class="qz-pts">${v ?? 0} מתוך 2</span></div>
+    ${has ? `<div class="ex-seg">${[[0, 'רחוקה'], [1, 'חלקית'], [2, 'מדויקת']].map(([n, l]) => `<button data-self="${i}" data-v="${n}" class="${v === n ? 'on' : ''}">${l}</button>`).join('')}</div><p class="muted">משווים את מה שכתבתם לתשובה ולשרטוט. ההחלטה שלכם.</p>`
+      : '<p class="muted">כדי לדרג, כתבו קודם תשובה בתיבה למעלה.</p>'}</div>`;
+}
+function scoreHTML() { const tot = totalPts(), max = QUIZ.length * MAX_STEP; return `<div class="ex-score" data-tip-t="ניקוד" data-tip="בכל שלב עד 4 נקודות: 2 על הבדיקה המהירה, ו-2 על דירוג עצמי של התשובה שכתבתם. אפשר ללמוד גם בלי ניקוד."><b>${tot}</b><span>מתוך ${max}</span><i><em style="width:${(tot / max * 100).toFixed(1)}%"></em></i></div>`; }
+function summaryHTML() {
+  return `<div class="ex-card ex-w"><div class="ex-lab">סיכום הניקוד</div><table class="ex-tab"><tr><th>שלב</th><th>בדיקה</th><th>דירוג עצמי</th><th>סה"כ</th></tr>${QUIZ.map((_, k) => `<tr><td>${k + 1}. ${STEPS[k].short}</td><td>${quizPts(k)}</td><td>${ex.self[k] ?? '-'}</td><td><b>${stepPts(k)}</b></td></tr>`).join('')}<tr><td><b>סה"כ</b></td><td></td><td></td><td><b>${totalPts()} מתוך ${QUIZ.length * MAX_STEP}</b></td></tr></table></div>`;
+}
+
+/* ---------- שמירה בענן: קוד המשך אישי, בלי סיסמה ---------- */
+const SB = 'https://ktqmwpbzcnzkhjskqisy.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_IkreG7naPa1h-d4kGp1gpA_sLU4tg5q';
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const rpc = (fn, body) => fetch(SB + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+let cloudT = null, cloudState = '';
+function cloudSave() {
+  if (!ex.cloud) return; clearTimeout(cloudT);
+  cloudT = setTimeout(() => {
+    const { step, open, notes, ctl, quiz, self, view } = ex;
+    rpc('xray_save', { p_id: ex.cloud, p_name: ex.name || '', p_data: { step, open, notes, ctl, quiz, self, view }, p_score: totalPts() })
+      .then(() => setCloud('נשמר בענן')).catch(() => setCloud('השמירה בענן נכשלה, נשמר במכשיר'));
+  }, 1200);
+}
+function setCloud(s) { cloudState = s; const el = document.getElementById('exCloudSt'); if (el) el.textContent = s; }
+function cloudHTML() {
+  return ex.cloud ? `<div class="ex-cloud"><span data-tip-t="קוד המשך" data-tip="מקלידים את הקוד במכשיר אחר כדי להמשיך מאותה נקודה. מי שיש לו את הקוד רואה את התשובות.">קוד: <b>${ex.cloud}</b></span><span id="exCloudSt" class="muted">${cloudState}</span><button data-excloud="load">המשך מקוד אחר</button></div>`
+    : `<div class="ex-cloud"><button data-excloud="on" data-tip-t="שמירה בענן" data-tip="מקבלים קוד המשך אישי. התשובות והניקוד נשמרים בענן, ואפשר להמשיך ממחשב או מטלפון אחר.">שמירה בענן</button><button data-excloud="load">המשך מקוד</button></div>`;
+}
+
 /* ---------- השלבים ---------- */
 const STEPS = [
   { short: 'המקרה', title: 'רחוב לפני התחדשות: האם לבנות מנהרת תשתיות?', level: 'עובדה', src: 'תבנית העבודה, סיפור המקרה',
@@ -274,11 +463,16 @@ const STEPS = [
 /* ---------- תצוגה ---------- */
 function render() {
   const i = Math.min(ex.step, STEPS.length - 1), S = STEPS[i], open = !!ex.open[i];
-  $('#exNav').innerHTML = STEPS.map((s, k) => `<button data-exstep="${k}" class="${k === i ? 'on' : ''} ${ex.open[k] ? 'done' : ''}" title="${s.title}"><span>${k + 1}</span>${s.short}</button>`).join('');
+  ex.view = ex.view || {}; const solView = open && ex.view[i] !== 'q';
+  const viewBtns = [['sol', 'הפתרון הוויזואלי'], ['q', 'המחשת השאלה']].map(([v, l]) => `<button data-exview="${v}" class="${(solView ? 'sol' : 'q') === v ? 'on' : ''}">${l}</button>`).join('');
+  $('#exNav').innerHTML = STEPS.map((s, k) => `<button data-exstep="${k}" class="${k === i ? 'on' : ''} ${ex.open[k] ? 'done' : ''}" data-tip-t="${s.short}" data-tip="${s.title}. ניקוד בשלב: ${stepPts(k)} מתוך ${MAX_STEP}."><span>${k + 1}</span>${s.short}</button>`).join('');
+  const sb = document.getElementById('exScore'); if (sb) sb.innerHTML = scoreHTML() + cloudHTML();
   $('#exBody').innerHTML = `
-    <div class="ex-ill">
-      <div class="ex-ill-h"><span class="ex-kicker">המחשה</span>${S.ctl ? `<div class="ex-ctl">${S.ctl()}</div>` : ''}</div>
-      ${ILL[S.ill]()}
+    <div class="ex-ill">${solView ? `
+      <div class="ex-ill-h"><div class="ex-seg">${viewBtns}</div><span class="ex-kicker">הפתרון: מידות, שמות ומספרי הפניה</span></div>
+      <div class="ex-sol">${SOL[S.ill].svg()}<div class="ex-lab ex-read-h">איך לקרוא את השרטוט</div><ol class="ex-read">${SOL[S.ill].read.map((r) => `<li>${r}</li>`).join('')}</ol></div>` : `
+      <div class="ex-ill-h">${open ? `<div class="ex-seg">${viewBtns}</div>` : '<span class="ex-kicker">המחשת השאלה</span>'}${S.ctl ? `<div class="ex-ctl">${S.ctl()}</div>` : ''}</div>
+      ${ILL[S.ill]()}`}
       <div class="ex-src">מקור: ${S.src}. <span class="ex-level">${S.level}</span></div>
     </div>
     <div class="ex-text">
@@ -286,9 +480,13 @@ function render() {
       <h2>${S.title}</h2>
       <div class="ex-card ex-q"><div class="ex-lab">השאלה</div><p>${S.q}</p></div>
       <label class="ex-note"><span>התשובה שלי, לפני שמציצים</span><textarea data-exnote="${i}" placeholder="כתבו בקצרה, או ציירו על נייר ותארו כאן במשפט.">${ex.notes[i] || ''}</textarea></label>
+      ${quizHTML(i)}
       ${open ? `<div class="ex-card ex-a"><div class="ex-lab">התשובה</div><div>${S.a}</div></div>
+        <p class="ex-solnote">הפתרון הוויזואלי מוצג בטור ההמחשה, עם מקרא ממוספר.</p>
         <div class="ex-card ex-w"><div class="ex-lab">ההסבר</div><p>${S.why}</p></div>
-        <p class="ex-insight"><mark>${S.insight}</mark></p>`
+        <p class="ex-insight"><mark>${S.insight}</mark></p>
+        ${selfHTML(i)}
+        ${i === STEPS.length - 1 ? summaryHTML() : ''}`
       : `<button class="primary ex-reveal" data-exreveal="${i}">הצגת התשובה וההסבר</button>`}
       <div class="ex-navbtns"><button data-exstep="${Math.max(0, i - 1)}" ${i === 0 ? 'disabled' : ''}>הקודם</button><button data-exstep="${Math.min(STEPS.length - 1, i + 1)}" class="${open ? 'primary' : ''}" ${i === STEPS.length - 1 ? 'disabled' : ''}>הבא</button></div>
     </div>`;
@@ -299,7 +497,12 @@ function hide() { $('#exercise').hidden = true; }
 window.Exercise = { show, hide, steps: STEPS.length };
 
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-exstep],[data-exreveal],[data-exctl],#exClose,[data-exopen]'); if (!b) return;
+  const b = e.target.closest('[data-exview],[data-exstep],[data-exreveal],[data-exctl],#exClose,[data-exopen],[data-qz],[data-self],[data-excloud]'); if (!b) return;
+  if (b.dataset.exview) { ex.view[ex.step] = b.dataset.exview; return render(); }
+  if (b.dataset.qz !== undefined) { const i = +b.dataset.qz, k = +b.dataset.k, st = ex.quiz[i] || (ex.quiz[i] = { tries: 0, picks: [] }); st.tries++; st.picks.push(k); if (k === QUIZ[i][2]) st.ok = true; return render(); }
+  if (b.dataset.self !== undefined) { ex.self[+b.dataset.self] = +b.dataset.v; return render(); }
+  if (b.dataset.excloud === 'on') { ex.name = (prompt('שם להצגה (לא חובה):', ex.name || '') || '').slice(0, 80); ex.cloud = newCode(); setCloud('שומר...'); return render(); }
+  if (b.dataset.excloud === 'load') { const c = (prompt('הקלידו את קוד ההמשך:') || '').trim().toLowerCase(); if (!c) return; setCloud('טוען...'); rpc('xray_load', { p_id: c }).then((r) => { if (!r) { setCloud('הקוד לא נמצא'); return; } Object.assign(ex, r.data || {}, { cloud: c, name: r.name || '' }); setCloud('נטען מהענן'); render(); }).catch(() => setCloud('הטעינה נכשלה')); return; }
   if (b.id === 'exClose') return hide();
   if (b.dataset.exopen !== undefined) return show();
   if (b.dataset.exstep !== undefined) { ex.step = +b.dataset.exstep; $('#exBody').scrollTop = 0; return render(); }
@@ -309,7 +512,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.dataset.exnote !== undefined) { ex.notes[el.dataset.exnote] = el.value; save(); }
-  if (el.dataset.exrange) { ex.ctl[el.dataset.exrange] = el.value; const i = ex.step; const ill = document.querySelector('.ex-ill svg'); if (ill) ill.outerHTML = ILL[STEPS[i].ill](); el.nextElementSibling.textContent = el.value; save(); }
+  if (el.dataset.exrange) { ex.ctl[el.dataset.exrange] = el.value; const i = ex.step; const ill = document.querySelector('.ex-ill > svg'); if (ill) ill.outerHTML = ILL[STEPS[i].ill](); el.nextElementSibling.textContent = el.value; save(); }
 });
 document.addEventListener('keydown', (e) => { if (!$('#exercise').hidden && e.key === 'Escape') hide(); });
 if (location.hash === '#exercise') show();
