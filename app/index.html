@@ -7,20 +7,33 @@
 <meta name="description" content="כלי שהופך את מה שמתחת לרחוב לקריא במבט אחד: סדר עומקים, מרחב תמרון, מבחן עומס, נגטיב ופוזיטיב, חפירה, עץ בבגרות ומרתפים.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="רנטגן הרחוב">
+<meta property="og:description" content="חתך הוא לא תמונה של מיקום, אלא תמונה של חופש. כלי שמראה במבט אחד את מה שמתחת לרחוב.">
+<meta property="og:image" content="demo-poster.jpg">
 <link rel="stylesheet" href="app.css">
+<script src="https://appofapp-gh.vercel.app/cover.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" id="home" title="חזרה לחתך">רנטגן הרחוב</a>
-  <span class="brand-sub">חתך הוא לא תמונה של מיקום, אלא תמונה של חופש</span>
-  <button class="ex-open" data-exopen data-tip="תרגיל הקורס, שלב אחרי שלב: השאלה, מקום לתשובה שלך, התשובה, ההסבר והמחשה. 11 שלבים, מהמונח ועד שני הקיצונים." data-tip-t="תרגיל: מנהרת תשתיות">תרגיל: מנהרת תשתיות</button>
+  <a class="brand" href="#/" id="home" data-tip-t="כריכה" data-tip="הלוגו ושם האפליקציה מובילים תמיד לכריכה."><img src="logo.svg" alt="" width="28" height="28"><span>רנטגן הרחוב</span></a>
+  <nav class="pages-nav" id="pagesNav" aria-label="דפי האפליקציה">
+    <a href="#/open" data-pg="open" data-tip-t="פתיחה" data-tip="למה הכלי נבנה: הכאב, הגישה, מי משתמש בו, ומה התפקיד של כל דף.">פתיחה</a>
+    <a href="#/tool" data-pg="tool" data-tip-t="הכלי" data-tip="חתך הרחוב ותת-הקרקע: עדשות, מבחן עומס, קצב אורכי וכללים.">הכלי</a>
+    <a href="#/exercise" data-pg="exercise" data-tip-t="התרגיל" data-tip="מנהרת תשתיות ב-11 שלבים: שאלה, תשובה, פתרון ויזואלי וניקוד.">התרגיל</a>
+    <a href="#/library" data-pg="library" data-tip-t="יצירות" data-tip="12 תוצרים על לוחות A4: 3 כתבות, 3 מאמרים, 3 מסות ו-3 יצירות. להדפסה ולשיתוף.">יצירות</a>
+  </nav>
   <nav class="roles" id="roles" aria-label="עמדת צפייה"></nav>
   <button class="logo" id="aiMenuBtn" data-tip-t="תפריט" data-tip="פתיחה, התרגיל, שלושה חתכים מוכנים, ייצוא, ייבוא, הדפסה ואיפוס." aria-haspopup="true" aria-expanded="false" title="תפריט">
     <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="26" height="9" fill="none" stroke="currentColor" stroke-width="2"/><line x1="3" y1="12" x2="29" y2="12" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="16" width="7" height="3" fill="currentColor"/></svg>
   </button>
   <div class="ai-menu" id="aiMenu" hidden>
-    <button data-act="cover">פתיחה: למה ואיך</button>
+    <button data-act="cover">כריכה</button>
+    <button data-act="open">פתיחה: הכאב והגישה</button>
     <button data-act="exercise">תרגיל: מנהרת תשתיות</button>
+    <button data-act="library">יצירות: 12 לוחות A4</button>
     <div class="menu-h">חתך מוכן</div>
     <button data-act="preset:proposed">מוצע: "הרגיל החכם"</button>
     <button data-act="preset:scattered">קיים: המודל המפוזר</button>
@@ -71,35 +84,14 @@
   </aside>
 </main>
 
-<div class="cover" id="cover" hidden>
-  <div class="cover-in">
-    <svg class="cover-art" id="coverArt" viewBox="0 0 400 160" aria-hidden="true"></svg>
-    <h2>תת-הקרקע לא חסרה מידע.<br>היא חסרה עין שקוראת אותו.</h2>
-    <p class="haiku">מתחת לאספלט<br>שבעה קווים שותקים בשורה<br>שורש מחפש מקום</p>
-    <div class="cover-cols">
-      <div>
-        <h3>החזון</h3>
-        <p>לקרוא את מה שמתחת לרחוב <b>במבט אחד</b>, כמו תוכנית דירה.
-        <br>חתך שלד משותף, עם <b>סדר עומקים ומרחב תמרון לכל קו</b>, שמונח על השולחן לפני שהיועצים מתחילים.</p>
-      </div>
-      <div>
-        <h3>איך עובדים</h3>
-        <ol>
-          <li>בוחרים <b>עמדה</b>: אדריכל, מהנדס העיר, יזם, קבלן, יועץ או סטודנט.</li>
-          <li>מדליקים <b>עדשה</b>: כל עדשה חושפת סוג אחד של מידע נסתר.</li>
-          <li><b>גוררים קו</b> ורואים מה נשבר. מה שחריג נצבע באדום.</li>
-          <li>לא נראה נכון? <b>"עצירה"</b> רושמת תיקון ומשנה את הכלל.</li>
-        </ol>
-      </div>
-    </div>
-    <p class="cover-note">הכלי <b>לא מחליף יועץ</b> ולא מתיימר לתכנון לביצוע. כל מספר מסומן ברמת הוודאות שלו.</p>
-    <div class="cover-btns">
-      <button id="coverGo" class="primary">פתיחה</button>
-      <button id="coverShare">שיתוף</button>
-      <button data-exopen class="ghost" onclick="document.getElementById('cover').hidden=true">לתרגיל מנהרת התשתיות</button>
-    </div>
-  </div>
-</div>
+<section class="page pg-cover" id="pgCover" hidden>
+  <app-cover src="cover.json" id="appCover">
+    <div slot="art" class="cover-art-slot" id="coverArtSlot"></div>
+  </app-cover>
+</section>
+<section class="page pg-open" id="pgOpen" hidden></section>
+<section class="page pg-lib" id="pgLib" hidden></section>
+<div class="sheet-wrap" id="sheetWrap" hidden></div>
 
 <div class="exercise" id="exercise" hidden>
   <div class="ex-top">
@@ -116,5 +108,7 @@
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="exercise.js"></script>
+<script src="outputs.js"></script>
+<script src="pages.js"></script>
 </body>
 </html>
