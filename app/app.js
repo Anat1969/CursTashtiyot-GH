@@ -646,8 +646,10 @@ function closeMenu() { menu.hidden = true; menuBtn.setAttribute('aria-expanded',
 menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', String(!menu.hidden)); });
 function menuAct(a) {
   closeMenu();
-  if (a === 'cover') return showCover();
-  if (a === 'exercise') return window.Exercise.show();
+  if (a === 'cover') { location.hash = '#/'; return; }
+  if (a === 'open') { location.hash = '#/open'; return; }
+  if (a === 'library') { location.hash = '#/library'; return; }
+  if (a === 'exercise') { location.hash = '#/exercise'; return; }
   if (a.startsWith('preset:')) return loadPreset(a.slice(7));
   if (a === 'export') {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -662,7 +664,6 @@ function doImport(file) {
   r.onload = () => { try { const s = JSON.parse(r.result); if (s.v !== 1 || !s.lines) throw 0; state = s; render(); toast('החתך נטען'); } catch (e) { toast('הקובץ לא נקרא כחתך'); } };
   r.readAsText(file);
 }
-$('#home').addEventListener('click', (e) => { e.preventDefault(); state.tab = 'findings'; setView('under'); });
 
 /* הסברים צפים לכל כפתור */
 const tip = $('#tip');
@@ -680,24 +681,14 @@ document.addEventListener('mouseover', (e) => { const el = e.target.closest('[da
 document.addEventListener('focusin', (e) => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
 document.addEventListener('scroll', () => (tip.hidden = true), true);
 
-/* כריכה */
-function coverArt() {
-  const o = ['<rect x="0" y="0" width="400" height="160" fill="#fff"/><line x1="0" y1="40" x2="400" y2="40" stroke="#111" stroke-width="2"/>'];
-  const items = [[40, 55, 6, '#6a4fb0'], [80, 62, 7, '#d9711c'], [150, 70, 9, '#1565c0'], [205, 95, 18, '#00838f'], [270, 130, 8, '#7b5a48'], [320, 66, 5, '#b38600'], [365, 58, 7, '#d9711c']];
-  items.forEach(([x, y, r, c], i) => o.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"><animate attributeName="cy" values="${y};${y + 4};${y}" dur="${4 + i * 0.7}s" repeatCount="indefinite"/></circle><rect x="${x - r - 8}" y="40" width="${2 * r + 16}" height="${y + r + 6 - 40}" fill="none" stroke="#ccc" stroke-dasharray="3 3"/>`));
-  o.push('<circle cx="150" cy="70" r="9" fill="none" stroke="#e0182d" stroke-width="2"><animate attributeName="r" values="9;15;9" dur="2.4s" repeatCount="indefinite"/></circle>');
-  o.push('<ellipse cx="110" cy="10" rx="30" ry="14" fill="#a5d6a7" opacity="0.6"/><line x1="110" y1="22" x2="110" y2="40" stroke="#6d4c41" stroke-width="3"/>');
-  $('#coverArt').innerHTML = o.join('');
-}
-function showCover() { coverArt(); $('#cover').hidden = false; }
-$('#coverGo').addEventListener('click', () => { $('#cover').hidden = true; state.seenCover = true; state.vb = viewBoxFor(state.view); render(); });
-$('#coverShare').addEventListener('click', async () => {
-  const url = location.href.split('#')[0];
-  try { if (navigator.share) await navigator.share({ title: 'רנטגן הרחוב', url }); else { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } } catch (e) { /* בוטל */ }
-});
+/* ממשק לדפים האחרים: הכריכה, הפתיחה והספרייה */
+window.XRay = {
+  setRole: (k) => { if (ROLES[k]) setRole(k); },
+  refresh: () => { state.vb = viewBoxFor(state.view); render(); },
+  preset: (p) => loadPreset(p)
+};
 
 state.vb = viewBoxFor(state.view || 'under');
 render();
 requestAnimationFrame(() => { state.vb = viewBoxFor(state.view); renderSVG(); });
-if (!state.seenCover) showCover();
 })();

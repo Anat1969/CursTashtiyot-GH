@@ -503,8 +503,8 @@ document.addEventListener('click', (e) => {
   if (b.dataset.self !== undefined) { ex.self[+b.dataset.self] = +b.dataset.v; return render(); }
   if (b.dataset.excloud === 'on') { ex.name = (prompt('שם להצגה (לא חובה):', ex.name || '') || '').slice(0, 80); ex.cloud = newCode(); setCloud('שומר...'); return render(); }
   if (b.dataset.excloud === 'load') { const c = (prompt('הקלידו את קוד ההמשך:') || '').trim().toLowerCase(); if (!c) return; setCloud('טוען...'); rpc('xray_load', { p_id: c }).then((r) => { if (!r) { setCloud('הקוד לא נמצא'); return; } Object.assign(ex, r.data || {}, { cloud: c, name: r.name || '' }); setCloud('נטען מהענן'); render(); }).catch(() => setCloud('הטעינה נכשלה')); return; }
-  if (b.id === 'exClose') return hide();
-  if (b.dataset.exopen !== undefined) return show();
+  if (b.id === 'exClose') { location.hash = '#/tool'; return; }
+  if (b.dataset.exopen !== undefined) { location.hash = '#/exercise'; return; }
   if (b.dataset.exstep !== undefined) { ex.step = +b.dataset.exstep; $('#exBody').scrollTop = 0; return render(); }
   if (b.dataset.exreveal !== undefined) { ex.open[+b.dataset.exreveal] = true; return render(); }
   if (b.dataset.exctl) { ex.ctl[b.dataset.exctl] = b.dataset.v; return render(); }
@@ -514,6 +514,5 @@ document.addEventListener('input', (e) => {
   if (el.dataset.exnote !== undefined) { ex.notes[el.dataset.exnote] = el.value; save(); }
   if (el.dataset.exrange) { ex.ctl[el.dataset.exrange] = el.value; const i = ex.step; const ill = document.querySelector('.ex-ill > svg'); if (ill) ill.outerHTML = ILL[STEPS[i].ill](); el.nextElementSibling.textContent = el.value; save(); }
 });
-document.addEventListener('keydown', (e) => { if (!$('#exercise').hidden && e.key === 'Escape') hide(); });
-if (location.hash === '#exercise') show();
+document.addEventListener('keydown', (e) => { if (!$('#exercise').hidden && e.key === 'Escape') location.hash = '#/tool'; });
 })();
