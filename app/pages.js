@@ -78,7 +78,7 @@ function openPage() {
     </div>
     <figure class="op-video">
       <video controls preload="none" playsinline poster="demo-poster.jpg" src="demo.mp4" aria-label="סרטון: רנטגן הרחוב, החזון, הכאב, הגישה והכלי"></video>
-      <figcaption>הסרטון: החזון, הכאב, הגישה והכלי, בדקה וחצי.</figcaption>
+      <figcaption>הסרטון: החזון, הכאב, הגישה והכלי, בדקה ועשר שניות.</figcaption>
     </figure>
   </header>
 
